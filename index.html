@@ -732,7 +732,7 @@
   </main>
 
   <footer>
-    &copy; Sistem Informasi Nilai Rapor Siswa &bull; Rekap Semester 1 – 5
+    &copy; Nilai Rapor Siswa Semester 1 – 5 &copy;
   </footer>
 
   <script>
@@ -826,8 +826,8 @@
 
         searchInput.disabled = false;
         searchBtn.disabled = false;
-        searchInput.placeholder = "Ketik NIS atau Nama Siswa...";
-        outputArea.innerHTML = `<div class="card status-msg">Silakan ketik <strong>NIS</strong> atau <strong>Nama Siswa</strong> pada kolom di atas untuk melihat rincian nilai rapor.</div>`;
+        searchInput.placeholder = "Ketik Nama Siswa atau NIS  ...";
+        outputArea.innerHTML = `<div class="card status-msg">Silakan ketik <strong>Nama Siswa</strong> atau <strong>NIS</strong> pada kolom di atas untuk melihat rincian nilai rapor.</div>`;
       } catch (err) {
         searchInput.placeholder = "Gagal memuat data.";
         outputArea.innerHTML = `<div class="card"><div class="error-msg">Gagal memuat data Google Sheets. Pastikan ID Spreadsheet sudah benar dan akses berbagi diatur ke "Siapa saja yang memiliki link (Pelihat)".<br><small>Detail: ${err.message}</small></div></div>`;
@@ -938,7 +938,7 @@
     function lakukanPencarian() {
       const keyword = searchInput.value.trim();
       if (!keyword) {
-        outputArea.innerHTML = `<div class="card"><div class="error-msg">Masukkan NIS atau Nama Siswa terlebih dahulu.</div></div>`;
+        outputArea.innerHTML = `<div class="card"><div class="error-msg">Masukkan Nama Siswa atau NIS terlebih dahulu.</div></div>`;
         return;
       }
 
@@ -1057,7 +1057,8 @@
       profileGrid.className = "profile-grid";
       profileGrid.innerHTML = `
         <div class="profile-item"><label>NAMA LENGKAP SISWA</label><div>${profilSiswa.nama}</div></div>
-        <div class="profile-item"><label>NOMOR INDUK SISWA (NIS)</label><div>${profilSiswa.nis || "-"}</div></div>
+        <div class="profile-item"><label>NIS / NISN</label><div>${profilSiswa.nis || "-"} / ${profilSiswa.nisn || "-"}</div></div>
+        
         <div class="profile-item"><label>NISN</label><div>${profilSiswa.nisn || "-"}</div></div>
       `;
       resultHeader.appendChild(profileGrid);
@@ -1092,11 +1093,11 @@
       const trHead = document.createElement("tr");
       const headersText = [
         "MATA PELAJARAN",
-        `SEM 1<small>Kelas ${kelasPerSemester.SEM1}</small>`,
-        `SEM 2<small>Kelas ${kelasPerSemester.SEM2}</small>`,
-        `SEM 3<small>Kelas ${kelasPerSemester.SEM3}</small>`,
-        `SEM 4<small>Kelas ${kelasPerSemester.SEM4}</small>`,
-        `SEM 5<small>Kelas ${kelasPerSemester.SEM5}</small>`
+        `SEM 1<small> ${kelasPerSemester.SEM1}</small>`,
+        `SEM 2<small> ${kelasPerSemester.SEM2}</small>`,
+        `SEM 3<small> ${kelasPerSemester.SEM3}</small>`,
+        `SEM 4<small> ${kelasPerSemester.SEM4}</small>`,
+        `SEM 5<small> ${kelasPerSemester.SEM5}</small>`
       ];
       headersText.forEach(text => {
         const th = document.createElement("th");

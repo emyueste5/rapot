@@ -1057,9 +1057,9 @@
       profileGrid.className = "profile-grid";
       profileGrid.innerHTML = `
         <div class="profile-item"><label>NAMA LENGKAP SISWA</label><div>${profilSiswa.nama}</div></div>
-        <div class="profile-item"><label>NIS / NISN</label><div>${profilSiswa.nis || "-"} / ${profilSiswa.nisn || "-"}</div></div>
+        <div class="profile-item"><label>NIS / NISN / KELAS </label><div>${profilSiswa.nis || "-"} / ${profilSiswa.nisn || "-"} / ${siswa.kelasTerakhir}</div></div>
         
-        <div class="profile-item"><label>NISN</label><div>${profilSiswa.nisn || "-"}</div></div>
+        
       `;
       resultHeader.appendChild(profileGrid);
 
@@ -1080,7 +1080,7 @@
 
       const hint = document.createElement("div");
       hint.className = "table-hint";
-      hint.textContent = "Geser tabel ke samping untuk melihat semua semester →";
+      hint.textContent = "Geser tabel untuk melihat semua nilai →";
       card.appendChild(hint);
 
       const wrapper = document.createElement("div");
@@ -1129,7 +1129,7 @@
       const trAvg = document.createElement("tr");
       trAvg.className = "summary-row";
       const avgCells = [
-        "RATA-RATA",
+        "RATA2",
         rataRataPerSemester.SEM1,
         rataRataPerSemester.SEM2,
         rataRataPerSemester.SEM3,

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pencarian Nilai Rapor Siswa</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; }
+
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--primary); }
+    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .search-box {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .input-group { display: flex; gap: 10px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+    button {
+      padding: 12px 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .autocomplete-list {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 72px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      display: none;
+    }
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .autocomplete-item:hover { background: #eff6ff; }
+    .autocomplete-item strong { color: var(--text); }
+    .autocomplete-item span { font-size: 0.85rem; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .profile-item label { display: block; font-size: 0.8rem; color: var(--muted); }
+    .profile-item div { font-weight: 700; font-size: 1.05rem; }
+
+    .table-wrapper { overflow-x: auto; }
+    .rapor-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+    .rapor-table th, .rapor-table td { padding: 10px 12px; border: 1px solid var(--border); text-align: center; }
+    .rapor-table th { background: #f1f5f9; font-weight: 700; }
+    .rapor-table td:first-child, .rapor-table th:first-child { text-align: left; font-weight: 600; }
+    .rapor-table tr.summary-row { background: #eff6ff; font-weight: 700; }
+
+    .kandidat-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kandidat-item:hover { border-color: var(--primary); background: #eff6ff; }
+    .status-msg { text-align: center; padding: 20px; color: var(--muted); }
+    .error-msg { color: #dc2626; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Sistem Pencarian Nilai Rapor Siswa</h1>
+      <p>Cari berdasarkan NIS atau Nama Siswa (Semester 1 – 5)</p>
+    </div>
+
+    <div class="search-box">
+      <div class="input-group">
+        <input type="text" id="searchInput" placeholder="Memuat data dari Google Sheets..." disabled autocomplete="off">
+        <button id="searchBtn" onclick="lakukanPencarian()" disabled>Cari</button>
+      </div>
+      <div id="autocompleteList" class="autocomplete-list"></div>
+    </div>
+
+    <div id="outputArea"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GANTI DENGAN ID GOOGLE SPREADSHEET ANDA (Pastikan akses link: Pelihat/Viewer)
+    // =========================================================================
+    const SPREADSHEET_ID = "18uBdGRUfbRt2Bjli985v3Z8YLqSA0Rr8j2fLmSXAbTY";
+
+    const SHEET_NAMES = ["SEM1", "SEM2", "SEM3", "SEM4", "SEM5"];
+    const DAFTAR_MAPEL = [
+      "PA", "PAN", "BIN", "MTK", "SEJ", "BIG", "PJOK", "BJ", "SB",
+      "BIO", "FIS", "EKO", "INF", "PKWU", "BM", "IPA", "IPS"
+    ];
+
+    let dataPerSheet = {};
+    let semuaSiswa = [];
+
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const autocompleteList = document.getElementById("autocompleteList");
+    const outputArea = document.getElementById("outputArea");
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let val = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && inQuotes && next === '"') {
+          val += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === ',' && !inQuotes) {
+          row.push(val.trim());
+          val = "";
+        } else if ((char === '\n' || char === '\r') && !inQuotes) {
+          if (char === '\r' && next === '\n') i++;
+          row.push(val.trim());
+          rows.push(row);
+          row = [];
+          val = "";
+        } else {
+          val += char;
+        }
+      }
+      if (val !== "" || row.length > 0) {
+        row.push(val.trim());
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function getHeaderMapping(data) {
+      let headerRowIndex = 0;
+      let idxNis = 0, idxNama = 1, idxNisn = 2, idxKelas = 3;
+
+      for (let r = 0; r < Math.min(data.length, 10); r++) {
+        const rowUpper = data[r].map(c => c.toString().trim().toUpperCase());
+        if (rowUpper.includes("NIS") || rowUpper.includes("NAMA")) {
+          headerRowIndex = r;
+          if (rowUpper.indexOf("NIS") !== -1) idxNis = rowUpper.indexOf("NIS");
+          if (rowUpper.indexOf("NAMA") !== -1) idxNama = rowUpper.indexOf("NAMA");
+          if (rowUpper.indexOf("NISN") !== -1) idxNisn = rowUpper.indexOf("NISN");
+          if (rowUpper.indexOf("KELAS") !== -1) idxKelas = rowUpper.indexOf("KELAS");
+          break;
+        }
+      }
+      const headers = data[headerRowIndex].map(h => h.toString().trim().toUpperCase());
+      return { headerRowIndex, idxNis, idxNama, idxNisn, idxKelas, headers };
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const host = ["https://", "docs.google.com", "/spreadsheets/d/"].join("");
+        const promises = SHEET_NAMES.map(async (sheetName) => {
+          const url = `${host}${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Gagal memuat sheet ${sheetName}`);
+          const csvText = await res.text();
+          dataPerSheet[sheetName] = parseCSV(csvText);
+        });
+
+        await Promise.all(promises);
+        prosesDaftarSiswa();
+
+        searchInput.disabled = false;
+        searchBtn.disabled = false;
+        searchInput.placeholder = "Ketik NIS atau Nama Siswa...";
+      } catch (err) {
+        searchInput.placeholder = "Gagal memuat data.";
+        outputArea.innerHTML = `<div class="card status-msg error-msg">Gagal memuat data Google Sheets. Pastikan ID Spreadsheet benar dan akses berbagi diatur ke "Siapa saja yang memiliki link (Pelihat)".<br><small>${err.message}</small></div>`;
+      }
+    });
+
+    function prosesDaftarSiswa() {
+      const daftarMap = new Map();
+
+      SHEET_NAMES.forEach(sheetName => {
+        const data = dataPerSheet[sheetName];
+        if (!data || data.length < 2) return;
+
+        const { headerRowIndex, idxNis, idxNama, idxNisn, idxKelas } = getHeaderMapping(data);
+
+        for (let i = headerRowIndex + 1; i < data.length; i++) {
+          const row = data[i];
+          const nisAsli = row[idxNis] !== undefined ? row[idxNis].toString().trim() : "";
+          const namaAsli = row[idxNama] !== undefined ? row[idxNama].toString().trim().toUpperCase() : "";
+
+          if (!nisAsli && !namaAsli) continue;
+
+          const keyUnik = nisAsli || namaAsli;
+          if (!daftarMap.has(keyUnik)) {
+            daftarMap.set(keyUnik, {
+              nis: nisAsli,
+              nama: namaAsli,
+              nisn: row[idxNisn] || "-",
+              kelasTerakhir: row[idxKelas] || "-"
+            });
+          } else {
+            const existing = daftarMap.get(keyUnik);
+            if (row[idxKelas]) {
+              existing.kelasTerakhir = row[idxKelas];
+            }
+          }
+        }
+      });
+
+      semuaSiswa = Array.from(daftarMap.values()).sort((a, b) =>
+        a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' })
+      );
+    }
+
+    searchInput.addEventListener("input", function () {
+      const val = this.value.trim().toLowerCase();
+      autocompleteList.innerHTML = "";
+
+      if (val.length < 2) {
+        autocompleteList.style.display = "none";
+        return;
+      }
+
+      const cocok = semuaSiswa.filter(s =>
+        s.nis.toLowerCase().includes(val) || s.nama.toLowerCase().includes(val)
+      ).slice(0, 15);
+
+      if (cocok.length === 0) {
+        autocompleteList.style.display = "none";
+        return;
+      }
+
+      cocok.forEach(siswa => {
+        const div = document.createElement("div");
+        div.className = "autocomplete-item";
+        div.innerHTML = `
+          <div>
+            <strong>${siswa.nama}</strong><br>
+            <span>NIS: ${siswa.nis || "-"} | NISN: ${siswa.nisn}</span>
+          </div>
+          <span>${siswa.kelasTerakhir}</span>
+        `;
+        div.onclick = () => {
+          searchInput.value = siswa.nama;
+          autocompleteList.style.display = "none";
+          tampilkanDetailSiswa(siswa.nis, siswa.nama);
+        };
+        autocompleteList.appendChild(div);
+      });
+
+      autocompleteList.style.display = "block";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-box")) {
+        autocompleteList.style.display = "none";
+      }
+    });
+
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        autocompleteList.style.display = "none";
+        lakukanPencarian();
+      }
+    });
+
+    function lakukanPencarian() {
+      const keyword = searchInput.value.trim();
+      if (!keyword) {
+        outputArea.innerHTML = `<div class="card status-msg error-msg">Masukkan NIS atau Nama Siswa terlebih dahulu.</div>`;
+        return;
+      }
+
+      const query = keyword.toLowerCase();
+      const hasilKandidat = semuaSiswa.filter(s =>
+        s.nis.toLowerCase() === query ||
+        (query.length >= 2 && s.nama.toLowerCase().includes(query))
+      );
+
+      if (hasilKandidat.length === 0) {
+        outputArea.innerHTML = `<div class="card status-msg error-msg">Data siswa dengan NIS/Nama tersebut tidak ditemukan.</div>`;
+        return;
+      }
+
+      if (hasilKandidat.length > 1) {
+        outputArea.innerHTML = "";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h3 style="margin-top:0;">Ditemukan beberapa siswa, silakan pilih:</h3>`;
+
+        hasilKandidat.forEach(k => {
+          const item = document.createElement("div");
+          item.className = "kandidat-item";
+          item.innerHTML = `
+            <div>
+              <strong>${k.nama}</strong><br>
+              <small>NIS: ${k.nis || "-"} | NISN: ${k.nisn}</small>
+            </div>
+            <span>${k.kelasTerakhir}</span>
+          `;
+          item.onclick = () => tampilkanDetailSiswa(k.nis, k.nama);
+          card.appendChild(item);
+        });
+
+        outputArea.appendChild(card);
+        return;
+      }
+
+      tampilkanDetailSiswa(hasilKandidat[0].nis, hasilKandidat[0].nama);
+    }
+
+    function tampilkanDetailSiswa(targetNis, targetNama) {
+      const nisQuery = targetNis ? targetNis.toString().trim().toLowerCase() : "";
+      const namaQuery = targetNama ? targetNama.toString().trim().toLowerCase() : "";
+
+      let profilSiswa = null;
+      let hasilNilai = {};
+      let kelasPerSemester = { "SEM1": "-", "SEM2": "-", "SEM3": "-", "SEM4": "-", "SEM5": "-" };
+      let rataRataPerSemester = { "SEM1": "-", "SEM2": "-", "SEM3": "-", "SEM4": "-", "SEM5": "-" };
+
+      DAFTAR_MAPEL.forEach(mapel => {
+        hasilNilai[mapel] = { "SEM1": "-", "SEM2": "-", "SEM3": "-", "SEM4": "-", "SEM5": "-" };
+      });
+
+      SHEET_NAMES.forEach(sheetName => {
+        const data = dataPerSheet[sheetName];
+        if (!data || data.length < 2) return;
+
+        const { headerRowIndex, idxNis, idxNama, idxNisn, idxKelas, headers } = getHeaderMapping(data);
+
+        for (let i = headerRowIndex + 1; i < data.length; i++) {
+          const row = data[i];
+          const nisVal = row[idxNis] !== undefined ? row[idxNis].toString().trim().toLowerCase() : "";
+          const namaVal = row[idxNama] !== undefined ? row[idxNama].toString().trim().toLowerCase() : "";
+
+          const isMatch = (nisQuery !== "" && nisVal === nisQuery) || (nisQuery === "" && namaVal === namaQuery);
+
+          if (isMatch) {
+            if (!profilSiswa) {
+              profilSiswa = {
+                nis: row[idxNis],
+                nama: row[idxNama] !== undefined ? row[idxNama].toString().trim().toUpperCase() : "-",
+                nisn: row[idxNisn]
+              };
+            }
+
+            kelasPerSemester[sheetName] = row[idxKelas] || "-";
+
+            let totalNilai = 0;
+            let jumlahMapel = 0;
+
+            DAFTAR_MAPEL.forEach(mapel => {
+              const colIdx = headers.indexOf(mapel);
+              if (colIdx !== -1 && row[colIdx] !== "" && row[colIdx] !== undefined) {
+                hasilNilai[mapel][sheetName] = row[colIdx];
+                const nilaiStr = row[colIdx].toString().replace(",", ".");
+                const nilai = parseFloat(nilaiStr);
+                if (!isNaN(nilai)) {
+                  totalNilai += nilai;
+                  jumlahMapel++;
+                }
+              }
+            });
+
+            if (jumlahMapel > 0) {
+              rataRataPerSemester[sheetName] = (totalNilai / jumlahMapel).toFixed(5);
+            }
+            break;
+          }
+        }
+      });
+
+      if (!profilSiswa) {
+        outputArea.innerHTML = `<div class="card status-msg error-msg">Gagal memuat detail data siswa.</div>`;
+        return;
+      }
+
+      outputArea.innerHTML = "";
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const profileGrid = document.createElement("div");
+      profileGrid.className = "profile-grid";
+      profileGrid.innerHTML = `
+        <div class="profile-item"><label>NAMA SISWA</label><div>${profilSiswa.nama}</div></div>
+        <div class="profile-item"><label>NIS</label><div>${profilSiswa.nis || "-"}</div></div>
+        <div class="profile-item"><label>NISN</label><div>${profilSiswa.nisn || "-"}</div></div>
+      `;
+      card.appendChild(profileGrid);
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-wrapper";
+
+      const table = document.createElement("table");
+      table.className = "rapor-table";
+
+      const thead = document.createElement("thead");
+      const trHead = document.createElement("tr");
+      const headersText = [
+        "MATA PELAJARAN",
+        `SEM 1<br><small>(${kelasPerSemester.SEM1})</small>`,
+        `SEM 2<br><small>(${kelasPerSemester.SEM2})</small>`,
+        `SEM 3<br><small>(${kelasPerSemester.SEM3})</small>`,
+        `SEM 4<br><small>(${kelasPerSemester.SEM4})</small>`,
+        `SEM 5<br><small>(${kelasPerSemester.SEM5})</small>`
+      ];
+      headersText.forEach(text => {
+        const th = document.createElement("th");
+        th.innerHTML = text;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      DAFTAR_MAPEL.forEach(mapel => {
+        const tr = document.createElement("tr");
+        const cells = [
+          mapel,
+          hasilNilai[mapel].SEM1,
+          hasilNilai[mapel].SEM2,
+          hasilNilai[mapel].SEM3,
+          hasilNilai[mapel].SEM4,
+          hasilNilai[mapel].SEM5
+        ];
+        cells.forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      const trAvg = document.createElement("tr");
+      trAvg.className = "summary-row";
+      const avgCells = [
+        "RATA-RATA",
+        rataRataPerSemester.SEM1,
+        rataRataPerSemester.SEM2,
+        rataRataPerSemester.SEM3,
+        rataRataPerSemester.SEM4,
+        rataRataPerSemester.SEM5
+      ];
+      avgCells.forEach(val => {
+        const td = document.createElement("td");
+        td.textContent = val;
+        trAvg.appendChild(td);
+      });
+      tbody.appendChild(trAvg);
+
+      table.appendChild(tbody);
+      wrapper.appendChild(table);
+      card.appendChild(wrapper);
+      outputArea.appendChild(card);
+    }
+  </script>
+</body>
+</html>

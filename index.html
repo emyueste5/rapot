@@ -4,137 +4,601 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sistem Pencarian Nilai Rapor Siswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50:  #ecfdf5;
+      --slate-900:   #0f172a;
+      --slate-700:   #334155;
+      --slate-500:   #64748b;
+      --slate-200:   #e2e8f0;
+      --slate-100:   #f1f5f9;
+      --bg-page:     #f4f7f5;
+      --card-bg:     #ffffff;
+      --shadow-sm:   0 2px 8px rgba(6, 78, 59, 0.05);
+      --shadow-md:   0 10px 30px -5px rgba(6, 78, 59, 0.08);
+      --shadow-lg:   0 20px 40px -10px rgba(6, 78, 59, 0.14);
+      --radius-lg:   16px;
+      --radius-md:   12px;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-    .container { max-width: 900px; margin: 0 auto; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-    .header { text-align: center; margin-bottom: 24px; }
-    .header h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--primary); }
-    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--slate-900);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-    .search-box {
-      background: var(--card);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    /* Hero Header */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--emerald-950) 0%, var(--emerald-800) 55%, var(--emerald-700) 100%);
+      color: #ffffff;
+      padding: 44px 20px 76px;
+      text-align: center;
       position: relative;
-      margin-bottom: 20px;
+      overflow: hidden;
     }
-    .input-group { display: flex; gap: 10px; }
-    input[type="text"] {
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      bottom: -80px;
+      left: -40px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(209, 250, 229, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--emerald-100);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero-banner h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 4vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero-banner p {
+      margin: 0 auto;
+      max-width: 540px;
+      color: #a7f3d0;
+      font-size: clamp(0.88rem, 2.5vw, 1rem);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: -46px auto 40px;
+      padding: 0 16px;
       flex: 1;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Search Card */
+    .search-card {
+      background: var(--card-bg);
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(6, 78, 59, 0.08);
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .input-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      width: 19px;
+      height: 19px;
+      color: var(--emerald-700);
+      pointer-events: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 40px 14px 44px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--slate-900);
+      background: #fafcfb;
+      transition: all 0.2s ease;
       outline: none;
     }
-    input[type="text"]:focus { border-color: var(--primary); }
-    button {
-      padding: 12px 20px;
-      background: var(--primary);
-      color: #fff;
+
+    input[type="text"]::placeholder {
+      color: var(--slate-500);
+      font-weight: 400;
+    }
+
+    input[type="text"]:focus {
+      background: #ffffff;
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.12);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      background: var(--slate-200);
+      color: var(--slate-700);
       border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
-    button:hover { background: var(--primary-hover); }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
 
+    .clear-btn:hover {
+      background: var(--slate-500);
+      color: #fff;
+    }
+
+    .btn-primary {
+      padding: 0 24px;
+      background: linear-gradient(135deg, var(--emerald-700), var(--emerald-600));
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-700));
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(4, 120, 87, 0.32);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Autocomplete Dropdown */
     .autocomplete-list {
       position: absolute;
-      left: 20px;
-      right: 20px;
-      top: 72px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      max-height: 260px;
+      left: 18px;
+      right: 18px;
+      top: calc(100% - 6px);
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      max-height: 290px;
       overflow-y: auto;
       z-index: 100;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      box-shadow: var(--shadow-lg);
       display: none;
     }
+
     .autocomplete-item {
-      padding: 10px 14px;
+      padding: 12px 16px;
       cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--slate-100);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      transition: background 0.15s ease;
     }
-    .autocomplete-item:hover { background: #eff6ff; }
-    .autocomplete-item strong { color: var(--text); }
-    .autocomplete-item span { font-size: 0.85rem; color: var(--muted); }
 
-    .card {
-      background: var(--card);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 20px;
+    .autocomplete-item:last-child {
+      border-bottom: none;
     }
+
+    .autocomplete-item:hover {
+      background: var(--emerald-50);
+    }
+
+    .autocomplete-item strong {
+      color: var(--slate-900);
+      font-size: 0.94rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .autocomplete-item .sub-info {
+      font-size: 0.8rem;
+      color: var(--slate-500);
+    }
+
+    .kelas-badge {
+      background: var(--emerald-100);
+      color: var(--emerald-900);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Result Cards */
+    .card {
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(6, 78, 59, 0.07);
+      margin-bottom: 20px;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
     .profile-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      flex: 1;
     }
-    .profile-item label { display: block; font-size: 0.8rem; color: var(--muted); }
-    .profile-item div { font-weight: 700; font-size: 1.05rem; }
 
-    .table-wrapper { overflow-x: auto; }
-    .rapor-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
-    .rapor-table th, .rapor-table td { padding: 10px 12px; border: 1px solid var(--border); text-align: center; }
-    .rapor-table th { background: #f1f5f9; font-weight: 700; }
-    .rapor-table td:first-child, .rapor-table th:first-child { text-align: left; font-weight: 600; }
-    .rapor-table tr.summary-row { background: #eff6ff; font-weight: 700; }
+    .profile-item {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+    }
+
+    .profile-item label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--emerald-700);
+      margin-bottom: 4px;
+    }
+
+    .profile-item div {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--emerald-950);
+      word-break: break-word;
+    }
+
+    .btn-print {
+      background: #ffffff;
+      color: var(--emerald-800);
+      border: 1.5px solid var(--emerald-600);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-print:hover {
+      background: var(--emerald-50);
+    }
+
+    /* Responsive Table */
+    .table-hint {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      margin-bottom: 8px;
+      text-align: right;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+    }
+
+    .rapor-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 540px;
+    }
+
+    .rapor-table th, .rapor-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      border-right: 1px solid var(--slate-100);
+      text-align: center;
+    }
+
+    .rapor-table th {
+      background: var(--emerald-900);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+    }
+
+    .rapor-table th small {
+      display: block;
+      font-weight: 500;
+      color: #a7f3d0;
+      font-size: 0.74rem;
+      margin-top: 2px;
+    }
+
+    /* Sticky first column on mobile */
+    .rapor-table th:first-child,
+    .rapor-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      text-align: left;
+      font-weight: 700;
+      border-right: 2px solid var(--slate-200);
+    }
+
+    .rapor-table th:first-child {
+      background: var(--emerald-950);
+      z-index: 3;
+    }
+
+    .rapor-table td:first-child {
+      background: #ffffff;
+      color: var(--slate-900);
+    }
+
+    .rapor-table tbody tr:nth-child(even) td {
+      background-color: #fafcfb;
+    }
+
+    .rapor-table tbody tr:nth-child(even) td:first-child {
+      background-color: #f6faf8;
+    }
+
+    .rapor-table tbody tr:hover td {
+      background-color: var(--emerald-50);
+    }
+
+    .rapor-table tr.summary-row td {
+      background: var(--emerald-100) !important;
+      color: var(--emerald-950);
+      font-weight: 800;
+      border-top: 2px solid var(--emerald-600);
+      border-bottom: none;
+    }
+
+    /* Kandidat List */
+    .kandidat-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--emerald-900);
+    }
 
     .kandidat-item {
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
     }
-    .kandidat-item:hover { border-color: var(--primary); background: #eff6ff; }
-    .status-msg { text-align: center; padding: 20px; color: var(--muted); }
-    .error-msg { color: #dc2626; font-weight: 600; }
+
+    .kandidat-item:hover {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      transform: translateX(3px);
+    }
+
+    /* Status & Loader */
+    .status-msg {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--slate-500);
+      font-size: 0.95rem;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--emerald-100);
+      border-top-color: var(--emerald-600);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.82rem;
+      color: var(--slate-500);
+    }
+
+    /* Mobile Responsive Adjustments */
+    @media (max-width: 640px) {
+      .hero-banner {
+        padding: 32px 16px 64px;
+      }
+      .search-card {
+        padding: 14px;
+      }
+      .input-group {
+        flex-direction: column;
+      }
+      .btn-primary {
+        padding: 13px 20px;
+        width: 100%;
+      }
+      .autocomplete-list {
+        left: 14px;
+        right: 14px;
+        top: 66px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .table-hint {
+        display: block;
+      }
+      .btn-print {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: #fff; }
+      .hero-banner { background: var(--emerald-900) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 20px; }
+      .search-card, .btn-print, .table-hint, footer { display: none !important; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 10px 0; }
+      .rapor-table th { background: var(--emerald-900) !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .rapor-table tr.summary-row td { background: var(--emerald-100) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>Nilai Rapor Siswa</h1>
-      <p>Cari berdasarkan Nama Siswa atau NIS (Semester 1 – 5)</p>
-    </div>
 
-    <div class="search-box">
+  <header class="hero-banner">
+    <div class="badge-pill">Portal Akademik Siswa</div>
+    <h1>Nilai Rapor Siswa</h1>
+    <p>Cek rekapitulasi nilai rapor Semester 1 hingga Semester 5 secara cepat menggunakan NIS atau Nama Siswa</p>
+  </header>
+
+  <main class="container">
+    <section class="search-card">
       <div class="input-group">
-        <input type="text" id="searchInput" placeholder="Memuat data dari Google Sheets..." disabled autocomplete="off">
-        <button id="searchBtn" onclick="lakukanPencarian()" disabled>Cari</button>
+        <div class="input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Memuat database siswa..." disabled autocomplete="off">
+          <button type="button" id="clearBtn" class="clear-btn" title="Hapus pencarian">&times;</button>
+        </div>
+        <button id="searchBtn" class="btn-primary" onclick="lakukanPencarian()" disabled>
+          <span>Cari Nilai</span>
+        </button>
       </div>
       <div id="autocompleteList" class="autocomplete-list"></div>
-    </div>
+    </section>
 
-    <div id="outputArea"></div>
-  </div>
+    <section id="outputArea">
+      <div class="card status-msg">
+        <div class="spinner"></div>
+        Menghubungkan ke data Google Sheets...
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; Sistem Informasi Nilai Rapor Siswa &bull; Rekap Semester 1 – 5
+  </footer>
 
   <script>
     // =========================================================================
@@ -153,6 +617,7 @@
 
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
+    const clearBtn = document.getElementById("clearBtn");
     const autocompleteList = document.getElementById("autocompleteList");
     const outputArea = document.getElementById("outputArea");
 
@@ -227,9 +692,10 @@
         searchInput.disabled = false;
         searchBtn.disabled = false;
         searchInput.placeholder = "Ketik NIS atau Nama Siswa...";
+        outputArea.innerHTML = `<div class="card status-msg">Silakan ketik <strong>NIS</strong> atau <strong>Nama Siswa</strong> pada kolom di atas untuk melihat rincian nilai rapor.</div>`;
       } catch (err) {
         searchInput.placeholder = "Gagal memuat data.";
-        outputArea.innerHTML = `<div class="card status-msg error-msg">Gagal memuat data Google Sheets. Pastikan ID Spreadsheet benar dan akses berbagi diatur ke "Siapa saja yang memiliki link (Pelihat)".<br><small>${err.message}</small></div>`;
+        outputArea.innerHTML = `<div class="card"><div class="error-msg">Gagal memuat data Google Sheets. Pastikan ID Spreadsheet sudah benar dan akses berbagi diatur ke "Siapa saja yang memiliki link (Pelihat)".<br><small>Detail: ${err.message}</small></div></div>`;
       }
     });
 
@@ -271,8 +737,18 @@
       );
     }
 
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.style.display = "none";
+      autocompleteList.style.display = "none";
+      searchInput.focus();
+    });
+
     searchInput.addEventListener("input", function () {
-      const val = this.value.trim().toLowerCase();
+      const rawVal = this.value;
+      clearBtn.style.display = rawVal.length > 0 ? "flex" : "none";
+
+      const val = rawVal.trim().toLowerCase();
       autocompleteList.innerHTML = "";
 
       if (val.length < 2) {
@@ -294,13 +770,14 @@
         div.className = "autocomplete-item";
         div.innerHTML = `
           <div>
-            <strong>${siswa.nama}</strong><br>
-            <span>NIS: ${siswa.nis || "-"} | NISN: ${siswa.nisn}</span>
+            <strong>${siswa.nama}</strong>
+            <span class="sub-info">NIS: ${siswa.nis || "-"} &bull; NISN: ${siswa.nisn}</span>
           </div>
-          <span>${siswa.kelasTerakhir}</span>
+          <span class="kelas-badge">${siswa.kelasTerakhir}</span>
         `;
         div.onclick = () => {
           searchInput.value = siswa.nama;
+          clearBtn.style.display = "flex";
           autocompleteList.style.display = "none";
           tampilkanDetailSiswa(siswa.nis, siswa.nama);
         };
@@ -311,7 +788,7 @@
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-box")) {
+      if (!e.target.closest(".search-card")) {
         autocompleteList.style.display = "none";
       }
     });
@@ -326,7 +803,7 @@
     function lakukanPencarian() {
       const keyword = searchInput.value.trim();
       if (!keyword) {
-        outputArea.innerHTML = `<div class="card status-msg error-msg">Masukkan NIS atau Nama Siswa terlebih dahulu.</div>`;
+        outputArea.innerHTML = `<div class="card"><div class="error-msg">Masukkan NIS atau Nama Siswa terlebih dahulu.</div></div>`;
         return;
       }
 
@@ -337,7 +814,7 @@
       );
 
       if (hasilKandidat.length === 0) {
-        outputArea.innerHTML = `<div class="card status-msg error-msg">Data siswa dengan NIS/Nama tersebut tidak ditemukan.</div>`;
+        outputArea.innerHTML = `<div class="card"><div class="error-msg">Data siswa dengan NIS/Nama "${keyword}" tidak ditemukan.</div></div>`;
         return;
       }
 
@@ -345,17 +822,17 @@
         outputArea.innerHTML = "";
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `<h3 style="margin-top:0;">Ditemukan beberapa siswa, silakan pilih:</h3>`;
+        card.innerHTML = `<h3 class="kandidat-title">Ditemukan ${hasilKandidat.length} siswa yang cocok, silakan pilih:</h3>`;
 
         hasilKandidat.forEach(k => {
           const item = document.createElement("div");
           item.className = "kandidat-item";
           item.innerHTML = `
             <div>
-              <strong>${k.nama}</strong><br>
-              <small>NIS: ${k.nis || "-"} | NISN: ${k.nisn}</small>
+              <strong style="display:block; margin-bottom:2px;">${k.nama}</strong>
+              <small style="color:var(--slate-500);">NIS: ${k.nis || "-"} &bull; NISN: ${k.nisn}</small>
             </div>
-            <span>${k.kelasTerakhir}</span>
+            <span class="kelas-badge">${k.kelasTerakhir}</span>
           `;
           item.onclick = () => tampilkanDetailSiswa(k.nis, k.nama);
           card.appendChild(item);
@@ -430,7 +907,7 @@
       });
 
       if (!profilSiswa) {
-        outputArea.innerHTML = `<div class="card status-msg error-msg">Gagal memuat detail data siswa.</div>`;
+        outputArea.innerHTML = `<div class="card"><div class="error-msg">Gagal memuat detail data siswa.</div></div>`;
         return;
       }
 
@@ -438,14 +915,37 @@
       const card = document.createElement("div");
       card.className = "card";
 
+      const resultHeader = document.createElement("div");
+      resultHeader.className = "result-header";
+
       const profileGrid = document.createElement("div");
       profileGrid.className = "profile-grid";
       profileGrid.innerHTML = `
-        <div class="profile-item"><label>NAMA SISWA</label><div>${profilSiswa.nama}</div></div>
-        <div class="profile-item"><label>NIS</label><div>${profilSiswa.nis || "-"}</div></div>
+        <div class="profile-item"><label>NAMA LENGKAP SISWA</label><div>${profilSiswa.nama}</div></div>
+        <div class="profile-item"><label>NOMOR INDUK SISWA (NIS)</label><div>${profilSiswa.nis || "-"}</div></div>
         <div class="profile-item"><label>NISN</label><div>${profilSiswa.nisn || "-"}</div></div>
       `;
-      card.appendChild(profileGrid);
+      resultHeader.appendChild(profileGrid);
+
+      const printBtn = document.createElement("button");
+      printBtn.className = "btn-print";
+      printBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>Cetak / PDF</span>
+      `;
+      printBtn.onclick = () => window.print();
+      resultHeader.appendChild(printBtn);
+
+      card.appendChild(resultHeader);
+
+      const hint = document.createElement("div");
+      hint.className = "table-hint";
+      hint.textContent = "Geser tabel ke samping untuk melihat semua semester →";
+      card.appendChild(hint);
 
       const wrapper = document.createElement("div");
       wrapper.className = "table-wrapper";
@@ -457,11 +957,11 @@
       const trHead = document.createElement("tr");
       const headersText = [
         "MATA PELAJARAN",
-        `SEM 1<br><small>(${kelasPerSemester.SEM1})</small>`,
-        `SEM 2<br><small>(${kelasPerSemester.SEM2})</small>`,
-        `SEM 3<br><small>(${kelasPerSemester.SEM3})</small>`,
-        `SEM 4<br><small>(${kelasPerSemester.SEM4})</small>`,
-        `SEM 5<br><small>(${kelasPerSemester.SEM5})</small>`
+        `SEM 1<small>Kelas ${kelasPerSemester.SEM1}</small>`,
+        `SEM 2<small>Kelas ${kelasPerSemester.SEM2}</small>`,
+        `SEM 3<small>Kelas ${kelasPerSemester.SEM3}</small>`,
+        `SEM 4<small>Kelas ${kelasPerSemester.SEM4}</small>`,
+        `SEM 5<small>Kelas ${kelasPerSemester.SEM5}</small>`
       ];
       headersText.forEach(text => {
         const th = document.createElement("th");
